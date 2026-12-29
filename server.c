@@ -77,10 +77,100 @@ printf("Socket created successfully.\n");
     );
 
 
+
+    // Check whether binding failed
+    if (bind_result != 0) {
+        printf("Binding failed.\n");
+
+        #ifdef _WIN32
+            closesocket(server_socket);
+            WSACleanup();
+        #else
+            close(server_socket);
+        #endif
+
+        return 1;
+    }
+
+    printf("Socket bound successfully.\n");
+
+
+
+    // Prepare the socket to listen for client connections
+    int listen_result = listen(server_socket, 5);
+
+
+
+    // Check whether listening failed
+    if (listen_result != 0) {
+        printf("Listening failed.\n");
+
+        #ifdef _WIN32
+            closesocket(server_socket);
+            WSACleanup();
+        #else
+            close(server_socket);
+        #endif
+
+        return 1;
+    }
+
+    printf("Server is listening on port 8080.\n");
+
+
+
+    // Declare the client socket variable
+    #ifdef _WIN32
+        SOCKET client_socket;
+    #else
+        int client_socket;
+    #endif
+
+
+    // Wait for and accept a client connection
+    printf("Waiting for a client connection...\n");
+
+    client_socket = accept(server_socket, NULL, NULL);
+/*server-socket = listen socket that take connection
+  first null = no need take client information
+  second null = no need get client address structure*/
+
+
+
+
+    // Check whether accepting the connection failed
+    #ifdef _WIN32
+        if (client_socket == INVALID_SOCKET) {
+            printf("Accepting connection failed.\n");
+            closesocket(server_socket);
+            WSACleanup();
+            return 1;
+        }
+    #else
+        if (client_socket == -1) {
+            printf("Accepting connection failed.\n");
+            close(server_socket);
+            return 1;
+        }
+    #endif
+
+    printf("Client connected successfully.\n");
+
+
+
+    // Close the client socket
+    #ifdef _WIN32
+        closesocket(client_socket);
+    #else
+        close(client_socket);
+    #endif
+
+
+
 // Close the server socket and release resources
 #ifdef _WIN32
     closesocket(server_socket);
-    WSACleanup();
+    WSACleanup();//release resources allocated by winsock 
 #else
     close(server_socket);
 #endif
